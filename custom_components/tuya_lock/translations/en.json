@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Add locks from Tuya?"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      }
+    },
+    "binary_sensor": {
+      "door": {
+        "name": "Door"
+      },
+      "bolt": {
+        "name": "Bolt"
+      }
+    },
+    "event": {
+      "unlock": {
+        "name": "Unlock",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fingerprint": "Fingerprint",
+              "password": "Password",
+              "card": "Card",
+              "face": "Face",
+              "hand": "Palm",
+              "eye": "Eye",
+              "temporary": "Temporary password",
+              "key": "Key",
+              "phone_remote": "Remote phone",
+              "voice_remote": "Remote voice",
+              "dynamic": "Dynamic password",
+              "inside": "From inside"
+            }
+          }
+        }
+      },
+      "alarm": {
+        "name": "Alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "wrong_finger": "Unknown fingerprint",
+              "wrong_password": "Incorrect password",
+              "wrong_card": "Invalid card",
+              "wrong_face": "Unknown face",
+              "tongue_bad": "Bolt fault",
+              "tongue_not_out": "Bolt not extended",
+              "unclosed_time": "Door left open",
+              "key_in": "Key inserted",
+              "too_hot": "High temperature",
+              "low_battery": "Low battery",
+              "hijack": "Duress",
+              "other": "Other"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Doorbell",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      }
+    }
+  }
+}

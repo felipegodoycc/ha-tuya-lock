@@ -1,0 +1,90 @@
+<p align="center"><img src="custom_components/tuya_lock/brand/icon.png" width="128" alt=""></p>
+
+<h1 align="center">Tuya Lock para Home Assistant</h1>
+
+<p align="center">Batería, aperturas y alarmas de tu cerradura Tuya con video, con la conexión de Tuya que ya tienes.</p>
+
+[English](README.md)
+
+> [!WARNING]
+> **Versión inicial.** Pasa pruebas automáticas contra el código de Home Assistant 2026.12.4, pero aún no está confirmada en una cerradura real. No la uses como tu única alerta de seguridad.
+
+## Por qué existe
+
+La app de Tuya muestra la batería de la cerradura, quién abrió la puerta y sus alarmas. En Home Assistant, la misma cerradura aparecía con el mensaje *"Este dispositivo no tiene entidades"*.
+
+Los datos ya estaban ahí. La integración oficial de Tuya descarga la cerradura con su batería y sus eventos, pero:
+
+1. No crea entidades para la categoría `videolock`.
+2. Solo pide a Tuya avisos en vivo de los dispositivos que tienen entidades, así que las aperturas nunca llegaban a Home Assistant.
+
+Esta integración cubre esos dos vacíos, y nada más:
+
+```mermaid
+flowchart LR
+    L[Cerradura] --> C[Nube de Tuya]
+    C --> A[App de Tuya]
+    C --> O[Integración oficial de Tuya]
+    O -->|misma conexión| T[Tuya Lock]
+    T --> E[Batería, aperturas, alarmas, timbre]
+```
+
+No necesitas cuenta de desarrollador, claves ni otro inicio de sesión.
+
+La meta es que esto **deje de ser necesario**: cuando esté probado en cerraduras reales, queremos proponer el soporte a la integración oficial.
+
+## Qué obtienes
+
+Las entidades aparecen en la página que tu cerradura ya tiene. Solo ves las que informa tu modelo.
+
+| Entidad | Qué te dice |
+|---|---|
+| **Batería** | Porcentaje restante |
+| **Desbloqueo** (evento) | Cómo se abrió: huella, contraseña, tarjeta, rostro, palma, ojo, contraseña temporal o dinámica, llave, teléfono, voz o desde dentro. `user_id` trae el número del usuario en la cerradura |
+| **Alarma** (evento) | Huella, contraseña, tarjeta o rostro incorrectos, problemas del pestillo, puerta sin cerrar, llave insertada, temperatura alta, batería baja o coacción |
+| **Timbre** (evento) | Alguien tocó |
+| **Puerta** y **Seguro** | Abierta o cerrada, sin seguro o con seguro. **Desactivados** hasta confirmar qué informan |
+
+### Qué no hace
+
+- **No abre la puerta**, a propósito.
+- No lee ni cambia contraseñas, huellas ni tarjetas.
+- No tiene los ajustes de la app, como volumen o idioma: Tuya no los envía por esta conexión.
+- Muestra el número de usuario, no el nombre que le pusiste en la app.
+
+## Requisitos
+
+- Home Assistant 2026.12.4 o posterior.
+- La [integración oficial de Tuya](https://www.home-assistant.io/integrations/tuya/) funcionando, con tu cerradura en ella.
+- Una cerradura de la categoría `videolock`. Para saberlo, abre la cerradura en Home Assistant, elige **Descargar diagnósticos** y busca `"category"`.
+
+## Instalación
+
+1. En HACS, abre el menú ⋮ → **Repositorios personalizados**, agrega `https://github.com/felipegodoycc/ha-tuya-lock` como **Integración** y descarga **Tuya Lock**.
+2. Reinicia Home Assistant.
+3. Ve a **Ajustes → Dispositivos y servicios → Añadir integración** y elige **Tuya Lock**. No hay nada que llenar.
+4. Abre tu cerradura desde la integración **Tuya**. Ahí están las entidades.
+
+Sin HACS: copia `custom_components/tuya_lock` a la carpeta `custom_components` de tu configuración y sigue desde el paso 2.
+
+En el [README en inglés](README.md#example) hay un ejemplo de automatización.
+
+## Si algo falla
+
+| Qué ves | Qué hacer |
+|---|---|
+| "Reintentando configuración" | Tuya todavía se está conectando. Reintenta solo. Si sigue así, revisa la integración Tuya |
+| No hay entidades | Revisa que la categoría sea `videolock`. Si acabas de agregar la cerradura a Tuya, recarga **Tuya Lock** |
+| La batería funciona, las aperturas no | Abre un issue con el modelo y lo que muestra la app |
+
+## Ayúdanos a probarla
+
+Cuéntanos en un [issue](https://github.com/felipegodoycc/ha-tuya-lock/issues) si funciona en tu cerradura, con su `product_id` y qué entidades funcionan.
+
+Los diagnósticos pueden tener datos privados. **No publiques** `id`, `terminal_id`, `local_key` ni los valores de campos sobre contraseñas, claves o registros.
+
+Usa partes internas de la integración oficial de Tuya, así que una actualización de Home Assistant puede romperla hasta que la adaptemos. Este proyecto no está afiliado a Tuya ni a Home Assistant.
+
+## Licencia
+
+[MIT](LICENSE)

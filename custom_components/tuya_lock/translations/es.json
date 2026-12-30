@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "¿Añadir las cerraduras de Tuya?"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Batería"
+      }
+    },
+    "binary_sensor": {
+      "door": {
+        "name": "Puerta"
+      },
+      "bolt": {
+        "name": "Seguro"
+      }
+    },
+    "event": {
+      "unlock": {
+        "name": "Desbloqueo",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fingerprint": "Huella dactilar",
+              "password": "Contraseña",
+              "card": "Tarjeta",
+              "face": "Rostro",
+              "hand": "Palma",
+              "eye": "Ojo",
+              "temporary": "Contraseña temporal",
+              "key": "Llave",
+              "phone_remote": "Teléfono remoto",
+              "voice_remote": "Voz remota",
+              "dynamic": "Contraseña dinámica",
+              "inside": "Desde dentro"
+            }
+          }
+        }
+      },
+      "alarm": {
+        "name": "Alarma",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "wrong_finger": "Huella desconocida",
+              "wrong_password": "Contraseña incorrecta",
+              "wrong_card": "Tarjeta no válida",
+              "wrong_face": "Rostro desconocido",
+              "tongue_bad": "Fallo del pestillo",
+              "tongue_not_out": "Pestillo sin extender",
+              "unclosed_time": "Puerta abierta demasiado tiempo",
+              "key_in": "Llave insertada",
+              "too_hot": "Temperatura alta",
+              "low_battery": "Batería baja",
+              "hijack": "Coacción",
+              "other": "Otra"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Timbre",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Llamada"
+            }
+          }
+        }
+      }
+    }
+  }
+}
