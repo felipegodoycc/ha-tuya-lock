@@ -7,7 +7,7 @@
 [English](README.md)
 
 > [!WARNING]
-> **Versión inicial.** En una cerradura real confirmamos la apertura con huella y el seguro. Faltan por confirmar los otros métodos de apertura, las alarmas y el timbre. No la uses como tu única alerta de seguridad.
+> **Versión inicial.** En una cerradura real confirmamos la apertura con huella y desde el teléfono, el seguro, el timbre y la cámara. Faltan por confirmar los otros métodos de apertura, las alarmas y la entidad Cerradura. No la uses como tu única alerta de seguridad.
 
 ## Por qué existe
 
@@ -39,7 +39,7 @@ Las entidades aparecen en la página que tu cerradura ya tiene. Solo ves las que
 | **Seguro** | Con seguro o sin seguro, según informa la cerradura |
 | **Puerta** | Abierta o cerrada. Solo si eliges un sensor de puerta, ver abajo |
 | **Cerradura** | Estado, última apertura y apertura con PIN. Solo si configuras la apertura remota, y **deshabilitada** al inicio |
-| **Cámara** | Video en vivo. Experimental y **deshabilitada** al inicio |
+| **Cámara** | Video en vivo. **Deshabilitada** al inicio |
 
 ### Qué no hace
 
@@ -90,12 +90,13 @@ Si tienes un sensor de apertura en la puerta, de cualquier marca, puede ser part
 - Nunca intenta dos veces. Si no puede confirmar la apertura, revisa la puerta.
 - Para desactivarla, guarda los tres campos vacíos y elimina el proyecto en Tuya.
 
-## Cámara (experimental)
+## Cámara
 
-Pide el video con la conexión de la integración oficial, así que no necesita claves. Aún no está confirmada en una cerradura real, y Tuya puede rechazarla en algunos modelos.
+Pide el video con la conexión de la integración oficial, así que no necesita claves. Funciona en la cerradura que probamos, pero Tuya puede rechazarla en otros modelos.
 
 1. En la página de la cerradura, habilita la entidad **Cámara**.
 2. Ábrela para ver el video en vivo. La cerradura puede tardar unos segundos en despertar.
+3. Si la imagen sale girada, abre la configuración de la entidad (el engranaje) y cambia la orientación de la cámara. Luego cierra el video y vuelve a abrirlo.
 
 Cada vez que la miras gasta batería de la cerradura. La miniatura de un panel no enciende la cámara: muestra la última imagen que viste, o nada. Por lo mismo, no actives **Precargar transmisión** ni la agregues a Frigate u otro grabador.
 
@@ -109,6 +110,7 @@ En el [README en inglés](README.md#example) hay un ejemplo de automatización.
 |---|---|
 | "Reintentando configuración" | Tuya todavía se está conectando. Reintenta solo. Si sigue así, revisa la integración Tuya |
 | No hay entidades | Revisa que la categoría sea `videolock`. Si acabas de agregar la cerradura a Tuya, recarga **Tuya Lock** |
+| Todo está no disponible, salvo **Puerta** | La cerradura está desconectada en Tuya. Revisa su batería y su Wi-Fi, y toca el teclado para despertarla |
 | La batería funciona, las aperturas no | Abre un issue con el modelo y lo que muestra la app |
 
 ## Ayúdanos a probarla

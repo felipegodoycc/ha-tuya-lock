@@ -9,5 +9,5 @@
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/felipegodoycc/ha-tuya-lock/issues",
   "single_config_entry": true,
-  "version": "0.3.0b1"
+  "version": "0.3.0"
 }
