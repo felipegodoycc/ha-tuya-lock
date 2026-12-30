@@ -13,7 +13,7 @@
 [Español](README.es.md)
 
 > [!WARNING]
-> **Early version.** It passes automated tests against the code of Home Assistant 2026.12.4, but it is not confirmed on a real lock yet. Do not use it as your only security alert.
+> **Early version.** On a real lock we confirmed the fingerprint unlock and the bolt. The other unlock methods, the alarms and the doorbell are still to be confirmed. Do not use it as your only security alert.
 
 ## Why this exists
 
@@ -26,14 +26,7 @@ The data was already there. The official Tuya integration downloads the lock wit
 
 This integration fills those two gaps, and nothing else:
 
-```mermaid
-flowchart LR
-    L[Lock] --> C[Tuya cloud]
-    C --> A[Tuya app]
-    C --> O[Official Tuya integration]
-    O -->|same connection| T[Tuya Lock]
-    T --> E[Battery, unlocks, alarms, doorbell]
-```
+**Lock → Tuya cloud → official Tuya integration → Tuya Lock → battery, unlocks, alarms and doorbell**
 
 You need no developer account, no keys and no second login.
 
@@ -49,11 +42,13 @@ The entities appear on the page your lock already has. You only see the ones you
 | **Unlock** (event) | How it was opened: fingerprint, password, card, face, palm, eye, temporary or dynamic password, key, phone, voice or from inside. `user_id` has the number of the user in the lock |
 | **Alarm** (event) | Wrong fingerprint, password, card or face, bolt problems, door left open, key inserted, high temperature, low battery or duress |
 | **Doorbell** (event) | Someone rang |
-| **Door** and **Bolt** | Open or closed, unlocked or locked. **Disabled** until we confirm what they report |
+| **Bolt** | Locked or unlocked, as the lock reports it |
+| **Door** | Open or closed. Only if you choose a door sensor, see below |
 
 ### What it does not do
 
 - **It does not open the door**, on purpose.
+- The lock does not know if the door is physically open. For that you need a sensor on the door.
 - It does not read or change passwords, fingerprints or cards.
 - It does not have the app settings, such as volume or language: Tuya does not send them through this connection.
 - It shows the user number, not the name you gave it in the app.
@@ -72,6 +67,15 @@ The entities appear on the page your lock already has. You only see the ones you
 4. Open your lock from the **Tuya** integration. The entities are there.
 
 Without HACS: copy `custom_components/tuya_lock` to the `custom_components` folder of your configuration and follow from step 2.
+
+## Add a door sensor
+
+If you have an open/close sensor on the door, of any brand, it can be part of the lock:
+
+1. Go to **Settings → Devices & services → Tuya Lock → Configure**.
+2. Choose the sensor.
+
+**Door** appears on the lock and follows that sensor. If the sensor fails, Door shows as unavailable instead of closed. If you rename the entity of the sensor, choose it again. It works with one lock.
 
 ## Example
 

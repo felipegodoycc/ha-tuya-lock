@@ -7,7 +7,7 @@
 [English](README.md)
 
 > [!WARNING]
-> **Versión inicial.** Pasa pruebas automáticas contra el código de Home Assistant 2026.12.4, pero aún no está confirmada en una cerradura real. No la uses como tu única alerta de seguridad.
+> **Versión inicial.** En una cerradura real confirmamos la apertura con huella y el seguro. Faltan por confirmar los otros métodos de apertura, las alarmas y el timbre. No la uses como tu única alerta de seguridad.
 
 ## Por qué existe
 
@@ -20,14 +20,7 @@ Los datos ya estaban ahí. La integración oficial de Tuya descarga la cerradura
 
 Esta integración cubre esos dos vacíos, y nada más:
 
-```mermaid
-flowchart LR
-    L[Cerradura] --> C[Nube de Tuya]
-    C --> A[App de Tuya]
-    C --> O[Integración oficial de Tuya]
-    O -->|misma conexión| T[Tuya Lock]
-    T --> E[Batería, aperturas, alarmas, timbre]
-```
+**Cerradura → nube de Tuya → integración oficial de Tuya → Tuya Lock → batería, aperturas, alarmas y timbre**
 
 No necesitas cuenta de desarrollador, claves ni otro inicio de sesión.
 
@@ -43,11 +36,13 @@ Las entidades aparecen en la página que tu cerradura ya tiene. Solo ves las que
 | **Desbloqueo** (evento) | Cómo se abrió: huella, contraseña, tarjeta, rostro, palma, ojo, contraseña temporal o dinámica, llave, teléfono, voz o desde dentro. `user_id` trae el número del usuario en la cerradura |
 | **Alarma** (evento) | Huella, contraseña, tarjeta o rostro incorrectos, problemas del pestillo, puerta sin cerrar, llave insertada, temperatura alta, batería baja o coacción |
 | **Timbre** (evento) | Alguien tocó |
-| **Puerta** y **Seguro** | Abierta o cerrada, sin seguro o con seguro. **Desactivados** hasta confirmar qué informan |
+| **Seguro** | Con seguro o sin seguro, según informa la cerradura |
+| **Puerta** | Abierta o cerrada. Solo si eliges un sensor de puerta, ver abajo |
 
 ### Qué no hace
 
 - **No abre la puerta**, a propósito.
+- La cerradura no sabe si la puerta está físicamente abierta. Para eso necesitas un sensor en la puerta.
 - No lee ni cambia contraseñas, huellas ni tarjetas.
 - No tiene los ajustes de la app, como volumen o idioma: Tuya no los envía por esta conexión.
 - Muestra el número de usuario, no el nombre que le pusiste en la app.
@@ -66,6 +61,17 @@ Las entidades aparecen en la página que tu cerradura ya tiene. Solo ves las que
 4. Abre tu cerradura desde la integración **Tuya**. Ahí están las entidades.
 
 Sin HACS: copia `custom_components/tuya_lock` a la carpeta `custom_components` de tu configuración y sigue desde el paso 2.
+
+## Agregar un sensor de puerta
+
+Si tienes un sensor de apertura en la puerta, de cualquier marca, puede ser parte de la cerradura:
+
+1. Ve a **Ajustes → Dispositivos y servicios → Tuya Lock → Configurar**.
+2. Elige el sensor.
+
+**Puerta** aparece en la cerradura y sigue a ese sensor. Si el sensor falla, Puerta se muestra como no disponible en vez de cerrada. Si cambias el nombre de la entidad del sensor, elígelo de nuevo. Funciona con una cerradura.
+
+## Ejemplo
 
 En el [README en inglés](README.md#example) hay un ejemplo de automatización.
 

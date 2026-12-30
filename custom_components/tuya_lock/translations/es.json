@@ -6,6 +6,22 @@
       }
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "door_sensor": "Sensor de puerta"
+        },
+        "data_description": {
+          "door_sensor": "Un sensor en la puerta, por ejemplo Zigbee. La cerradura solo conoce su seguro, no si la puerta está abierta. Déjalo vacío para no tener la entidad Puerta."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Tuya Lock aún no está conectado. Inténtalo cuando lo esté.",
+      "one_lock_only": "El sensor de puerta solo se puede usar con exactamente una cerradura."
+    }
+  },
   "entity": {
     "sensor": {
       "battery": {
