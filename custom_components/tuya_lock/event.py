@@ -22,6 +22,20 @@ def is_dump(updated):
     return len(UNLOCKS.keys() & set(updated)) > 1
 
 
+def read_unlock(device, updated):
+    """Return (method, user id) if this report is one unlock."""
+    matches = {*UNLOCKS, "open_inside"}.intersection(updated)
+    if device.status.get("open_inside") is not True:
+        matches.discard("open_inside")
+    if len(matches) != 1:  # none, or a dump (see is_dump)
+        return None
+    code = matches.pop()
+    if code == "open_inside":
+        return "inside", None
+    user_id = device.status.get(code)
+    return (UNLOCKS[code], user_id) if type(user_id) is int else None
+
+
 class Unlock(LockEntity, EventEntity):
     codes = {*UNLOCKS, "open_inside"}
     description = EventEntityDescription(
@@ -29,19 +43,10 @@ class Unlock(LockEntity, EventEntity):
     )
 
     async def _process_device_update(self, updated_status_properties, dp_timestamps):
-        status = self.device.status
-        matches = self.codes.intersection(updated_status_properties)
-        if status.get("open_inside") is not True:
-            matches.discard("open_inside")
-        if len(matches) != 1:  # none, or a dump (see is_dump)
+        if (unlock := read_unlock(self.device, updated_status_properties)) is None:
             return False
-        code = matches.pop()
-        if code == "open_inside":
-            self._trigger_event("inside")
-        elif type(user_id := status.get(code)) is int:
-            self._trigger_event(UNLOCKS[code], {"user_id": user_id})
-        else:
-            return False
+        method, user_id = unlock
+        self._trigger_event(method, None if user_id is None else {"user_id": user_id})
         return True
 
 

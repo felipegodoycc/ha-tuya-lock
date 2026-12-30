@@ -9,7 +9,10 @@ from homeassistant.helpers import device_registry as dr
 
 DOMAIN = "tuya_lock"
 CONF_DOOR_SENSOR = "door_sensor"
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.EVENT)
+CONF_ACCESS_ID = "access_id"
+CONF_ACCESS_SECRET = "access_secret"
+CONF_PIN = "pin"
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.EVENT, Platform.LOCK)
 
 
 async def async_setup_entry(hass, entry):

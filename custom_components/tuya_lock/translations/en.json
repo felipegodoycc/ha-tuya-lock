@@ -9,17 +9,41 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "door": "Door sensor",
+          "remote": "Remote opening"
+        }
+      },
+      "door": {
         "data": {
           "door_sensor": "Door sensor"
         },
         "data_description": {
           "door_sensor": "A sensor on the door, for example Zigbee. The lock only knows its bolt, not if the door is open. Leave it empty to not have the Door entity."
         }
+      },
+      "remote": {
+        "title": "Remote opening",
+        "description": "Anyone with these keys and access to your account can open your door. You need a Tuya developer project with Smart Lock Open Service. Write the three fields again to change any of them, or leave all of them empty to turn it off. The Lock entity starts disabled.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "pin": "PIN to open from Home Assistant"
+        },
+        "data_description": {
+          "pin": "6 to 8 digits. Do not use a password of the lock."
+        }
       }
     },
     "abort": {
       "not_loaded": "Tuya Lock is not connected yet. Try again when it is.",
       "one_lock_only": "The door sensor can only be used with exactly one lock."
+    },
+    "error": {
+      "all_or_nothing": "Fill in the three fields, or leave all of them empty.",
+      "bad_pin": "The PIN must have 6 to 8 digits.",
+      "not_supported": "Tuya does not let this lock be opened remotely.",
+      "cannot_connect": "Tuya did not accept the keys. Check them, the data center, the linked account and Smart Lock Open Service."
     }
   },
   "entity": {
@@ -89,6 +113,25 @@
           }
         }
       }
+    },
+    "lock": {
+      "lock": {
+        "name": "Lock"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_lock": {
+      "message": "This lock can not be locked remotely."
+    },
+    "blocked": {
+      "message": "Too many wrong PINs. Wait 5 minutes."
+    },
+    "wrong_pin": {
+      "message": "Wrong PIN."
+    },
+    "open_failed": {
+      "message": "Could not confirm that the door opened: {error}. Check the door before trying again."
     }
   }
 }

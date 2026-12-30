@@ -1,5 +1,6 @@
 """Exercise the SDK report path without connecting to Tuya."""
 
+import json
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -10,6 +11,7 @@ from tuya_sharing.mq import SharingMQ
 
 from homeassistant.components.tuya.coordinator import DeviceListener
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 pytestmark = pytest.mark.asyncio
@@ -21,7 +23,10 @@ def lock(hass, enable_custom_integrations, monkeypatch):
     root = Path(__file__).resolve().parents[1]
     monkeypatch.setattr(custom_components, "__path__", [str(root / "custom_components")])
     hass.config.components.add("tuya")
-    source = MockConfigEntry(domain="tuya", state=ConfigEntryState.LOADED)
+    source = MockConfigEntry(
+        domain="tuya", state=ConfigEntryState.LOADED,
+        data={"endpoint": "https://apigw.tuyaus.com"},
+    )
     source.add_to_hass(hass)
     listener = source.runtime_data = DeviceListener(hass, source)
     manager = listener.manager = Manager.__new__(Manager)
@@ -41,6 +46,13 @@ def lock(hass, enable_custom_integrations, monkeypatch):
     entry = MockConfigEntry(domain="tuya_lock")
     entry.add_to_hass(hass)
     return entry, source, manager, device, registered
+
+
+async def open_step(hass, entry, step):
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    return await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"next_step_id": step}
+    )
 
 
 async def test_wait_for_client(hass, lock):
@@ -116,7 +128,7 @@ async def test_reports(hass, lock):
 async def test_door_sensor(hass, lock):
     entry, _, _, device, registered = lock
     assert await hass.config_entries.async_setup(entry.entry_id)
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await open_step(hass, entry, "door")
     await hass.config_entries.options.async_configure(
         flow["flow_id"], {"door_sensor": "binary_sensor.zigbee"}
     )
@@ -131,9 +143,102 @@ async def test_door_sensor(hass, lock):
         await hass.async_block_till_done()
         assert hass.states.get(door).state == expected
 
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await open_step(hass, entry, "door")
     await hass.config_entries.options.async_configure(flow["flow_id"], {})
     await hass.async_block_till_done()
     assert not entry.options
     state = hass.states.get(door)
     assert state is None or state.attributes.get("restored")
+
+
+API = "https://openapi.tuyaus.com"
+KEYS = {"access_id": "id", "access_secret": "secret", "pin": "123456"}
+
+
+def mock_api(aioclient_mock, opened=True):
+    aioclient_mock.get(f"{API}/v1.0/token?grant_type=1",
+                       json={"success": True, "result": {"access_token": "tok"}})
+    aioclient_mock.get(f"{API}/v1.0/devices/abc/door-lock/remote-unlocks", json={
+        "success": True, "result": [{"remote_unlock_type": "remoteUnlockWithoutPwd", "open": True}]})
+    aioclient_mock.post(f"{API}/v1.0/devices/abc/door-lock/password-ticket",
+                        json={"success": True, "result": {"ticket_id": "t", "ticket_key": "hidden"}})
+    aioclient_mock.post(f"{API}/v1.0/smart-lock/devices/abc/password-free/door-operate",
+                        json={"success": opened, "code": 7, "msg": "no", "result": True})
+
+
+async def test_remote_options(hass, lock, aioclient_mock):
+    entry, *_ = lock
+    hass.config_entries.async_update_entry(entry, options={"door_sensor": "binary_sensor.z"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    configure = hass.config_entries.options.async_configure
+    flow = await open_step(hass, entry, "remote")
+    result = await configure(flow["flow_id"], {"access_id": "id"})
+    assert result["errors"] == {"base": "all_or_nothing"}
+    result = await configure(flow["flow_id"], KEYS | {"pin": "1234"})
+    assert result["errors"] == {"pin": "bad_pin"}
+    aioclient_mock.get(f"{API}/v1.0/token?grant_type=1", json={"success": False, "code": 1004})
+    result = await configure(flow["flow_id"], KEYS)
+    assert result["errors"] == {"base": "cannot_connect"}
+    aioclient_mock.clear_requests()
+    mock_api(aioclient_mock)
+    await configure(flow["flow_id"], KEYS)
+    await hass.async_block_till_done()
+    assert entry.options == {"door_sensor": "binary_sensor.z", **KEYS}
+    assert not [c for c in aioclient_mock.mock_calls if c[0] == "POST"]
+    registry = er.async_get(hass)
+    entity = registry.async_get_entity_id("lock", "tuya_lock", "tuya.abclock")
+    assert registry.async_get(entity).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    flow = await open_step(hass, entry, "remote")
+    await configure(flow["flow_id"], {})
+    await hass.async_block_till_done()
+    assert entry.options == {"door_sensor": "binary_sensor.z"}
+
+
+async def test_remote_lock(hass, lock, aioclient_mock):
+    entry, _, manager, device, _ = lock
+    hass.config_entries.async_update_entry(entry, options=KEYS)
+    entity = er.async_get(hass).async_get_or_create(
+        "lock", "tuya_lock", "tuya.abclock", config_entry=entry, disabled_by=None
+    ).entity_id
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    mock_api(aioclient_mock)
+
+    async def call(service, **data):
+        await hass.services.async_call(
+            "lock", service, {"entity_id": entity, **data}, blocking=True
+        )
+
+    assert hass.states.get(entity).state == "locked"
+    for data in ({"code": "123456"}, {}):
+        with pytest.raises(ServiceValidationError):
+            await call("lock", **data)
+    for data in ({}, {"code": "1"}, {"code": "654321"}):
+        with pytest.raises(ServiceValidationError):
+            await call("unlock", **data)
+    assert not aioclient_mock.mock_calls
+
+    await call("unlock", code="123456")
+    posts = [c for c in aioclient_mock.mock_calls if c[0] == "POST"]
+    assert len(posts) == 2
+    assert json.loads(posts[1][2]) == {"ticket_id": "t", "open": True}
+
+    items = [{"code": "closed_opened", "value": "opened"}, {"code": "unlock_fingerprint", "value": 13}]
+    await hass.async_add_executor_job(manager._on_device_report, device.id, items)
+    await hass.async_block_till_done()
+    state = hass.states.get(entity)
+    assert (state.state, state.attributes["changed_by"]) == ("unlocked", "fingerprint 13")
+
+    aioclient_mock.clear_requests()
+    mock_api(aioclient_mock, opened=False)
+    with pytest.raises(HomeAssistantError, match="7 no"):
+        await call("unlock", code="123456")
+    assert len([c for c in aioclient_mock.mock_calls if c[0] == "POST"]) == 2
+
+    aioclient_mock.mock_calls.clear()
+    for _ in range(5):
+        with pytest.raises(ServiceValidationError):
+            await call("unlock", code="654321")
+    with pytest.raises(ServiceValidationError):
+        await call("unlock", code="123456")
+    assert not aioclient_mock.mock_calls
