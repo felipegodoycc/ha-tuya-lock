@@ -26,7 +26,7 @@ def lock(hass, enable_custom_integrations, monkeypatch):
     listener = source.runtime_data = DeviceListener(hass, source)
     manager = listener.manager = Manager.__new__(Manager)
     manager.device_listeners = {listener}
-    status = dict(residual_electricity=75, closed_opened="closed", lock_motor_state=False, unlock_fingerprint=9,
+    status = dict(residual_electricity=75, closed_opened="closed", unlock_fingerprint=9,
                   unlock_card=2, open_inside=True, alarm_lock="wrong_card",
                   hijack=True, doorbell=True)
     device = CustomerDevice(id="abc", category="videolock", online=True, set_up=False,
@@ -69,7 +69,7 @@ async def test_reports(hass, lock):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entities) == 6
+    assert len(entities) == 5
     assert all(entity.device_id == registered.id for entity in entities)
     ids = {entity.translation_key: entity.entity_id for entity in entities}
 
@@ -82,7 +82,13 @@ async def test_reports(hass, lock):
         await hass.async_block_till_done()
 
     assert state("battery").state == "75"
-    assert state("door") is None
+    assert state("door").state == "off"
+    await report(closed_opened="opened")
+    assert state("door").state == "on"
+    await report(closed_opened="closed")
+    assert state("door").state == "off"
+    await report(closed_opened="unknown")
+    assert state("door").state == "unknown"
     for key in ("unlock", "alarm", "doorbell"):
         assert state(key).state == "unknown"
     await report(residual_electricity=-1)
@@ -105,22 +111,3 @@ async def test_reports(hass, lock):
     await report(alarm_lock="wrong_card", hijack=True, doorbell=True)
     assert state("alarm").attributes["event_type"] == "hijack"
     assert state("doorbell").attributes["event_type"] == "ring"
-
-
-async def test_binary_sensors(hass, lock):
-    entry, _, _, device, _ = lock
-    for key in ("closed_opened", "lock_motor_state"):
-        er.async_get(hass).async_get_or_create(
-            "binary_sensor", "tuya_lock", f"tuya.abc{key}", suggested_object_id=key,
-            config_entry=entry, disabled_by=None,
-        )
-    device.status |= {"closed_opened": "opened", "lock_motor_state": False}
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    assert hass.states.get("binary_sensor.closed_opened").state == "on"
-    assert hass.states.get("binary_sensor.lock_motor_state").state == "off"
-    device.status["closed_opened"] = "unknown"
-    hass.states.async_remove("binary_sensor.closed_opened")
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
-    assert hass.states.get("binary_sensor.closed_opened").state == "unknown"

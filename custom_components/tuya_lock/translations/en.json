@@ -15,9 +15,6 @@
     "binary_sensor": {
       "door": {
         "name": "Door"
-      },
-      "bolt": {
-        "name": "Bolt"
       }
     },
     "event": {

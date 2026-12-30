@@ -13,7 +13,7 @@
 [Español](README.es.md)
 
 > [!WARNING]
-> **Early version.** It passes automated tests against the code of Home Assistant 2026.12.4, but it is not confirmed on a real lock yet. Do not use it as your only security alert.
+> **Early version.** On a real lock we confirmed the fingerprint unlock and the door sensor. The other unlock methods, the alarms and the doorbell are still to be confirmed. Do not use it as your only security alert.
 
 ## Why this exists
 
@@ -49,11 +49,12 @@ The entities appear on the page your lock already has. You only see the ones you
 | **Unlock** (event) | How it was opened: fingerprint, password, card, face, palm, eye, temporary or dynamic password, key, phone, voice or from inside. `user_id` has the number of the user in the lock |
 | **Alarm** (event) | Wrong fingerprint, password, card or face, bolt problems, door left open, key inserted, high temperature, low battery or duress |
 | **Doorbell** (event) | Someone rang |
-| **Door** and **Bolt** | Open or closed, unlocked or locked. **Disabled** until we confirm what they report |
+| **Door** | Open or closed |
 
 ### What it does not do
 
 - **It does not open the door**, on purpose.
+- It does not say if the bolt is locked: the lock we tested does not report it when it changes.
 - It does not read or change passwords, fingerprints or cards.
 - It does not have the app settings, such as volume or language: Tuya does not send them through this connection.
 - It shows the user number, not the name you gave it in the app.
