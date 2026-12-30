@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -34,8 +34,9 @@ def lock(hass, enable_custom_integrations, monkeypatch):
     status = dict(residual_electricity=75, closed_opened="closed", unlock_fingerprint=9,
                   unlock_card=2, open_inside=True, alarm_lock="wrong_card",
                   hijack=True, doorbell=True)
-    device = CustomerDevice(id="abc", category="videolock", online=True, set_up=False,
-                            support_local=False, status=status, status_range=dict.fromkeys(status))
+    device = CustomerDevice(id="abc", category="videolock", product_id="p",
+                            product_name="Lock", function={}, online=True, set_up=False,
+                            support_local=False, status=status, status_range=dict.fromkeys(status), local_strategy={})
     manager.device_map = {device.id: device}
     manager.mq = SharingMQ(None, [], [])
     manager.mq.mq_config = Mock(dev_topic="lock/{devId}")
@@ -81,7 +82,7 @@ async def test_reports(hass, lock):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entities) == 5
+    assert len(entities) == 6
     assert all(entity.device_id == registered.id for entity in entities)
     ids = {entity.translation_key: entity.entity_id for entity in entities}
 
@@ -242,3 +243,26 @@ async def test_remote_lock(hass, lock, aioclient_mock):
     with pytest.raises(ServiceValidationError):
         await call("unlock", code="123456")
     assert not aioclient_mock.mock_calls
+
+
+async def test_camera(hass, lock):
+    entry, _, manager, _, registered = lock
+    registry = er.async_get(hass)
+    created = registry.async_get_or_create(
+        "camera", "tuya_lock", "tuya.abccamera", config_entry=entry, disabled_by=None
+    )
+    manager.customer_api = Mock()
+    manager.customer_api.post.return_value = {"success": True, "result": {"url": "rtsps://x"}}
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(created.entity_id).device_id == registered.id
+    camera = hass.data["camera"].get_entity(created.entity_id)
+    assert await camera.async_camera_image() is None
+    manager.customer_api.post.assert_not_called()
+    assert await camera.stream_source() == "rtsps://x"
+    assert manager.customer_api.post.call_args.args[0] == "/v1.0/m/ipc/abc/stream/actions/allocate"
+    camera.stream = Mock(available=True, async_get_image=AsyncMock(return_value=b"jpg"))
+    assert await camera.async_camera_image() == b"jpg"
+    camera.stream = None
+    assert await camera.async_camera_image() == b"jpg"
+    assert manager.customer_api.post.call_count == 1

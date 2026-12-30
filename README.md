@@ -45,6 +45,7 @@ The entities appear on the page your lock already has. You only see the ones you
 | **Bolt** | Locked or unlocked, as the lock reports it |
 | **Door** | Open or closed. Only if you choose a door sensor, see below |
 | **Lock** | State, last unlock, and opening with a PIN. Only if you set up remote opening, and **disabled** at first |
+| **Camera** | Live video. Experimental and **disabled** at first |
 
 ### What it does not do
 
@@ -94,6 +95,15 @@ If you have an open/close sensor on the door, of any brand, it can be part of th
 - Do not share the entity with voice or AI assistants.
 - It never tries twice. If it can not confirm the opening, check the door.
 - To turn it off, save the three fields empty and delete the project in Tuya.
+
+## Camera (experimental)
+
+It asks for the video with the connection of the official integration, so it needs no keys. It is not confirmed on a real lock yet, and Tuya may refuse it for some models.
+
+1. On the page of the lock, enable the **Camera** entity.
+2. Open it to see the live video. The lock can take a few seconds to wake up.
+
+Each view uses the battery of the lock. The thumbnail on a dashboard does not start the camera: it shows the last image you saw, or nothing. For the same reason, do not turn on **Preload stream**, and do not add it to Frigate or another recorder.
 
 ## Example
 

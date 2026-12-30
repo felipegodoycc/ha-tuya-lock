@@ -39,6 +39,7 @@ Las entidades aparecen en la página que tu cerradura ya tiene. Solo ves las que
 | **Seguro** | Con seguro o sin seguro, según informa la cerradura |
 | **Puerta** | Abierta o cerrada. Solo si eliges un sensor de puerta, ver abajo |
 | **Cerradura** | Estado, última apertura y apertura con PIN. Solo si configuras la apertura remota, y **deshabilitada** al inicio |
+| **Cámara** | Video en vivo. Experimental y **deshabilitada** al inicio |
 
 ### Qué no hace
 
@@ -88,6 +89,15 @@ Si tienes un sensor de apertura en la puerta, de cualquier marca, puede ser part
 - No compartas la entidad con asistentes de voz ni de IA.
 - Nunca intenta dos veces. Si no puede confirmar la apertura, revisa la puerta.
 - Para desactivarla, guarda los tres campos vacíos y elimina el proyecto en Tuya.
+
+## Cámara (experimental)
+
+Pide el video con la conexión de la integración oficial, así que no necesita claves. Aún no está confirmada en una cerradura real, y Tuya puede rechazarla en algunos modelos.
+
+1. En la página de la cerradura, habilita la entidad **Cámara**.
+2. Ábrela para ver el video en vivo. La cerradura puede tardar unos segundos en despertar.
+
+Cada vez que la miras gasta batería de la cerradura. La miniatura de un panel no enciende la cámara: muestra la última imagen que viste, o nada. Por lo mismo, no actives **Precargar transmisión** ni la agregues a Frigate u otro grabador.
 
 ## Ejemplo
 
