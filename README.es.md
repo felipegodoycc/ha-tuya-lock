@@ -20,14 +20,7 @@ Los datos ya estaban ahí. La integración oficial de Tuya descarga la cerradura
 
 Esta integración cubre esos dos vacíos, y nada más:
 
-```mermaid
-flowchart LR
-    L[Cerradura] --> C[Nube de Tuya]
-    C --> A[App de Tuya]
-    C --> O[Integración oficial de Tuya]
-    O -->|misma conexión| T[Tuya Lock]
-    T --> E[Batería, aperturas, alarmas, timbre]
-```
+**Cerradura → nube de Tuya → integración oficial de Tuya → Tuya Lock → batería, aperturas, alarmas y timbre**
 
 No necesitas cuenta de desarrollador, claves ni otro inicio de sesión.
 

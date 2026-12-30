@@ -26,14 +26,7 @@ The data was already there. The official Tuya integration downloads the lock wit
 
 This integration fills those two gaps, and nothing else:
 
-```mermaid
-flowchart LR
-    L[Lock] --> C[Tuya cloud]
-    C --> A[Tuya app]
-    C --> O[Official Tuya integration]
-    O -->|same connection| T[Tuya Lock]
-    T --> E[Battery, unlocks, alarms, doorbell]
-```
+**Lock → Tuya cloud → official Tuya integration → Tuya Lock → battery, unlocks, alarms and doorbell**
 
 You need no developer account, no keys and no second login.
 
