@@ -28,7 +28,7 @@ This integration fills those two gaps, and nothing else:
 
 **Lock → Tuya cloud → official Tuya integration → Tuya Lock → battery, unlocks, alarms and doorbell**
 
-You need no developer account, no keys and no second login.
+You need no developer account, no keys and no second login, except for the optional remote opening.
 
 The goal is for this to **stop being necessary**: once it is proven on real locks, we want to propose the support to the official integration.
 
@@ -44,10 +44,12 @@ The entities appear on the page your lock already has. You only see the ones you
 | **Doorbell** (event) | Someone rang |
 | **Bolt** | Locked or unlocked, as the lock reports it |
 | **Door** | Open or closed. Only if you choose a door sensor, see below |
+| **Lock** | State, last unlock, and opening with a PIN. Only if you set up remote opening, and **disabled** at first |
 
 ### What it does not do
 
-- **It does not open the door**, on purpose.
+- **It does not lock the door.** On the lock we tested, the Tuya command to lock it *opened* it, so this integration never sends it.
+- It does not open the door unless you set up remote opening.
 - The lock does not know if the door is physically open. For that you need a sensor on the door.
 - It does not read or change passwords, fingerprints or cards.
 - It does not have the app settings, such as volume or language: Tuya does not send them through this connection.
@@ -72,10 +74,26 @@ Without HACS: copy `custom_components/tuya_lock` to the `custom_components` fold
 
 If you have an open/close sensor on the door, of any brand, it can be part of the lock:
 
-1. Go to **Settings → Devices & services → Tuya Lock → Configure**.
+1. Go to **Settings → Devices & services → Tuya Lock → Configure → Door sensor**.
 2. Choose the sensor.
 
 **Door** appears on the lock and follows that sensor. If the sensor fails, Door shows as unavailable instead of closed. If you rename the entity of the sensor, choose it again. It works with one lock.
+
+## Remote opening (optional)
+
+> [!CAUTION]
+> The keys of this section can open your home. They are stored in the configuration of Home Assistant and in its backups, not encrypted by this integration.
+
+1. In [iot.tuya.com](https://iot.tuya.com), make a cloud project in the data center of your account, link your app account and turn on **Smart Lock Open Service**. The trial has to be renewed from time to time.
+2. Go to **Tuya Lock → Configure → Remote opening**, write the Access ID, the Access Secret and a new PIN of 6 to 8 digits. It asks Tuya if your lock can be opened, without opening it.
+3. In the page of the lock, enable the **Lock** entity.
+
+- Every opening needs the PIN. After 5 wrong ones it waits 5 minutes.
+- If you set a **default code** in the options of the entity, Home Assistant fills in the PIN for everyone. Do not use it if you want the PIN to protect you.
+- If an automation has the PIN, anyone who can see the automation can see it. Home Assistant also includes it in its internal event for the action.
+- Do not share the entity with voice or AI assistants.
+- It never tries twice. If it can not confirm the opening, check the door.
+- To turn it off, save the three fields empty and delete the project in Tuya.
 
 ## Example
 

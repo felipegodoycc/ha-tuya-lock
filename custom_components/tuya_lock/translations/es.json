@@ -9,17 +9,41 @@
   "options": {
     "step": {
       "init": {
+        "menu_options": {
+          "door": "Sensor de puerta",
+          "remote": "Apertura remota"
+        }
+      },
+      "door": {
         "data": {
           "door_sensor": "Sensor de puerta"
         },
         "data_description": {
           "door_sensor": "Un sensor en la puerta, por ejemplo Zigbee. La cerradura solo conoce su seguro, no si la puerta está abierta. Déjalo vacío para no tener la entidad Puerta."
         }
+      },
+      "remote": {
+        "title": "Apertura remota",
+        "description": "Cualquiera con estas claves y acceso a tu cuenta puede abrir tu puerta. Necesitas un proyecto de desarrollador de Tuya con Smart Lock Open Service. Escribe los tres campos de nuevo para cambiar alguno, o déjalos todos vacíos para desactivarla. La entidad Cerradura nace deshabilitada.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "pin": "PIN para abrir desde Home Assistant"
+        },
+        "data_description": {
+          "pin": "De 6 a 8 dígitos. No uses una clave de la cerradura."
+        }
       }
     },
     "abort": {
       "not_loaded": "Tuya Lock aún no está conectado. Inténtalo cuando lo esté.",
       "one_lock_only": "El sensor de puerta solo se puede usar con exactamente una cerradura."
+    },
+    "error": {
+      "all_or_nothing": "Completa los tres campos, o déjalos todos vacíos.",
+      "bad_pin": "El PIN debe tener de 6 a 8 dígitos.",
+      "not_supported": "Tuya no permite abrir esta cerradura a distancia.",
+      "cannot_connect": "Tuya no aceptó las claves. Revísalas, junto con el centro de datos, la cuenta vinculada y Smart Lock Open Service."
     }
   },
   "entity": {
@@ -89,6 +113,25 @@
           }
         }
       }
+    },
+    "lock": {
+      "lock": {
+        "name": "Cerradura"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_lock": {
+      "message": "Esta cerradura no se puede bloquear a distancia."
+    },
+    "blocked": {
+      "message": "Demasiados PIN incorrectos. Espera 5 minutos."
+    },
+    "wrong_pin": {
+      "message": "PIN incorrecto."
+    },
+    "open_failed": {
+      "message": "No se pudo confirmar que la puerta se abrió: {error}. Revisa la puerta antes de intentarlo de nuevo."
     }
   }
 }

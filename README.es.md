@@ -22,7 +22,7 @@ Esta integración cubre esos dos vacíos, y nada más:
 
 **Cerradura → nube de Tuya → integración oficial de Tuya → Tuya Lock → batería, aperturas, alarmas y timbre**
 
-No necesitas cuenta de desarrollador, claves ni otro inicio de sesión.
+No necesitas cuenta de desarrollador, claves ni otro inicio de sesión, salvo para la apertura remota, que es opcional.
 
 La meta es que esto **deje de ser necesario**: cuando esté probado en cerraduras reales, queremos proponer el soporte a la integración oficial.
 
@@ -38,10 +38,12 @@ Las entidades aparecen en la página que tu cerradura ya tiene. Solo ves las que
 | **Timbre** (evento) | Alguien tocó |
 | **Seguro** | Con seguro o sin seguro, según informa la cerradura |
 | **Puerta** | Abierta o cerrada. Solo si eliges un sensor de puerta, ver abajo |
+| **Cerradura** | Estado, última apertura y apertura con PIN. Solo si configuras la apertura remota, y **deshabilitada** al inicio |
 
 ### Qué no hace
 
-- **No abre la puerta**, a propósito.
+- **No bloquea la puerta.** En la cerradura que probamos, la orden de Tuya para bloquearla la *abrió*, así que esta integración nunca la envía.
+- No abre la puerta, salvo que configures la apertura remota.
 - La cerradura no sabe si la puerta está físicamente abierta. Para eso necesitas un sensor en la puerta.
 - No lee ni cambia contraseñas, huellas ni tarjetas.
 - No tiene los ajustes de la app, como volumen o idioma: Tuya no los envía por esta conexión.
@@ -66,10 +68,26 @@ Sin HACS: copia `custom_components/tuya_lock` a la carpeta `custom_components` d
 
 Si tienes un sensor de apertura en la puerta, de cualquier marca, puede ser parte de la cerradura:
 
-1. Ve a **Ajustes → Dispositivos y servicios → Tuya Lock → Configurar**.
+1. Ve a **Ajustes → Dispositivos y servicios → Tuya Lock → Configurar → Sensor de puerta**.
 2. Elige el sensor.
 
 **Puerta** aparece en la cerradura y sigue a ese sensor. Si el sensor falla, Puerta se muestra como no disponible en vez de cerrada. Si cambias el nombre de la entidad del sensor, elígelo de nuevo. Funciona con una cerradura.
+
+## Apertura remota (opcional)
+
+> [!CAUTION]
+> Las claves de esta sección pueden abrir tu casa. Quedan en la configuración de Home Assistant y en sus copias de seguridad, sin cifrado propio de esta integración.
+
+1. En [iot.tuya.com](https://iot.tuya.com), crea un proyecto en el centro de datos de tu cuenta, vincula tu cuenta de la app y activa **Smart Lock Open Service**. La prueba hay que renovarla cada cierto tiempo.
+2. Ve a **Tuya Lock → Configurar → Apertura remota**, escribe el Access ID, el Access Secret y un PIN nuevo de 6 a 8 dígitos. Le pregunta a Tuya si tu cerradura se puede abrir, sin abrirla.
+3. En la página de la cerradura, habilita la entidad **Cerradura**.
+
+- Cada apertura necesita el PIN. Después de 5 incorrectos espera 5 minutos.
+- Si pones un **código predeterminado** en las opciones de la entidad, Home Assistant completa el PIN para todos. No lo uses si quieres que el PIN te proteja.
+- Si una automatización tiene el PIN, quien pueda verla puede ver el PIN. Home Assistant también lo incluye en su evento interno de la acción.
+- No compartas la entidad con asistentes de voz ni de IA.
+- Nunca intenta dos veces. Si no puede confirmar la apertura, revisa la puerta.
+- Para desactivarla, guarda los tres campos vacíos y elimina el proyecto en Tuya.
 
 ## Ejemplo
 
