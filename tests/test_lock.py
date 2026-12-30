@@ -82,13 +82,13 @@ async def test_reports(hass, lock):
         await hass.async_block_till_done()
 
     assert state("battery").state == "75"
-    assert state("door").state == "off"
+    assert state("bolt").state == "off"
     await report(closed_opened="opened")
-    assert state("door").state == "on"
+    assert state("bolt").state == "on"
     await report(closed_opened="closed")
-    assert state("door").state == "off"
+    assert state("bolt").state == "off"
     await report(closed_opened="unknown")
-    assert state("door").state == "unknown"
+    assert state("bolt").state == "unknown"
     for key in ("unlock", "alarm", "doorbell"):
         assert state(key).state == "unknown"
     await report(residual_electricity=-1)
@@ -111,3 +111,29 @@ async def test_reports(hass, lock):
     await report(alarm_lock="wrong_card", hijack=True, doorbell=True)
     assert state("alarm").attributes["event_type"] == "hijack"
     assert state("doorbell").attributes["event_type"] == "ring"
+
+
+async def test_door_sensor(hass, lock):
+    entry, _, _, device, registered = lock
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"door_sensor": "binary_sensor.zigbee"}
+    )
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    door = registry.async_get_entity_id("binary_sensor", "tuya_lock", "tuya.abcdoor")
+    assert registry.async_get(door).device_id == registered.id
+    assert hass.states.get(door).state == "unavailable"
+    device.online = False
+    for value, expected in (("on", "on"), ("off", "off"), ("unknown", "unavailable")):
+        hass.states.async_set("binary_sensor.zigbee", value)
+        await hass.async_block_till_done()
+        assert hass.states.get(door).state == expected
+
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(flow["flow_id"], {})
+    await hass.async_block_till_done()
+    assert not entry.options
+    state = hass.states.get(door)
+    assert state is None or state.attributes.get("restored")

@@ -6,6 +6,22 @@
       }
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "door_sensor": "Door sensor"
+        },
+        "data_description": {
+          "door_sensor": "A sensor on the door, for example Zigbee. The lock only knows its bolt, not if the door is open. Leave it empty to not have the Door entity."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Tuya Lock is not connected yet. Try again when it is.",
+      "one_lock_only": "The door sensor can only be used with exactly one lock."
+    }
+  },
   "entity": {
     "sensor": {
       "battery": {
@@ -15,6 +31,9 @@
     "binary_sensor": {
       "door": {
         "name": "Door"
+      },
+      "bolt": {
+        "name": "Bolt"
       }
     },
     "event": {
