@@ -12,7 +12,9 @@ CONF_DOOR_SENSOR = "door_sensor"
 CONF_ACCESS_ID = "access_id"
 CONF_ACCESS_SECRET = "access_secret"
 CONF_PIN = "pin"
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.EVENT, Platform.LOCK)
+PLATFORMS = (
+    Platform.SENSOR, Platform.BINARY_SENSOR, Platform.EVENT, Platform.LOCK, Platform.CAMERA
+)
 
 
 async def async_setup_entry(hass, entry):
@@ -51,12 +53,17 @@ async def async_unload_entry(hass, entry):
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
 
 
+def use_tuya_device(entity, hass, source):
+    """Put the entity on the device that Tuya already registered."""
+    entity._attr_device_info = None
+    entity.device_entry = dr.async_get(hass).async_get_device_by_identifier(
+        ("tuya", entity.device.id), source.entry_id
+    )
+
+
 class LockEntity(TuyaEntity):
     """Use the device already registered by Tuya."""
 
     def __init__(self, hass, source, device, description):
         super().__init__(device, source.runtime_data.manager, description)
-        self._attr_device_info = None
-        self.device_entry = dr.async_get(hass).async_get_device_by_identifier(
-            ("tuya", device.id), source.entry_id
-        )
+        use_tuya_device(self, hass, source)

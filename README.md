@@ -13,7 +13,7 @@
 [Español](README.es.md)
 
 > [!WARNING]
-> **Early version.** On a real lock we confirmed the fingerprint unlock and the bolt. The other unlock methods, the alarms and the doorbell are still to be confirmed. Do not use it as your only security alert.
+> **Early version.** On a real lock we confirmed the fingerprint and phone unlocks, the bolt, the doorbell and the camera. The other unlock methods, the alarms and the Lock entity are still to be confirmed. Do not use it as your only security alert.
 
 ## Why this exists
 
@@ -45,6 +45,7 @@ The entities appear on the page your lock already has. You only see the ones you
 | **Bolt** | Locked or unlocked, as the lock reports it |
 | **Door** | Open or closed. Only if you choose a door sensor, see below |
 | **Lock** | State, last unlock, and opening with a PIN. Only if you set up remote opening, and **disabled** at first |
+| **Camera** | Live video. **Disabled** at first |
 
 ### What it does not do
 
@@ -95,6 +96,16 @@ If you have an open/close sensor on the door, of any brand, it can be part of th
 - It never tries twice. If it can not confirm the opening, check the door.
 - To turn it off, save the three fields empty and delete the project in Tuya.
 
+## Camera
+
+It asks for the video with the connection of the official integration, so it needs no keys. It works on the lock we tested, but Tuya may refuse it for other models.
+
+1. On the page of the lock, enable the **Camera** entity.
+2. Open it to see the live video. The lock can take a few seconds to wake up.
+3. If the image is sideways, open the settings of the entity (the gear) and change the camera orientation. Then close the video and open it again.
+
+Each view uses the battery of the lock. The thumbnail on a dashboard does not start the camera: it shows the last image you saw, or nothing. For the same reason, do not turn on **Preload stream**, and do not add it to Frigate or another recorder.
+
 ## Example
 
 A notification when someone opens with a fingerprint. Change the two entities for yours:
@@ -121,6 +132,7 @@ actions:
 |---|---|
 | "Retrying setup" | Tuya is still connecting. It tries again by itself. If it stays, check the Tuya integration |
 | No entities | Check that the category is `videolock`. If you just added the lock to Tuya, reload **Tuya Lock** |
+| Everything is unavailable except **Door** | The lock is offline in Tuya. Check its battery and Wi-Fi, then touch the keypad to wake it |
 | Battery works, unlocks do not | Open an issue with the model and what the app shows |
 
 ## Help us test it
